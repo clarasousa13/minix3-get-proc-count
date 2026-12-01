@@ -1,0 +1,34 @@
+# Binarios e arquivos objeto compilados
+*.o
+*.a
+*.so
+*.out
+*.exe
+*.d
+*.dSYM/
+user_program/test_proc_count
+
+# Arquivos temporarios e backups de editores
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+.vscode/
+.idea/
+
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Arquivos de VM e imagens (nunca versionar)
+*.vdi
+*.vbox
+*.vbox-prev
+*.iso
+*.img
+*.vmdk
+*.ova
+Logs/
+Snapshots/
