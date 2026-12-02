@@ -73,7 +73,7 @@ minix3-get-proc-count/
 ├── docs/
 │   └── images/
 │       ├── 01_kernel_original_compilado.png.jpeg
-│       └── 02_teste_get_proc_count.png        # (Evidência do teste final)
+│       └── 02_teste_get_proc_count.jpg        # Evidência da execução do teste final
 ├── minix_modifications/
 │   ├── include/
 │   │   └── unistd.h                           # Assinatura pública int get_proc_count(void);
@@ -396,7 +396,7 @@ reboot
 
 ### 10.3. Compilar e executar o programa de teste
 
-Após reiniciar no novo kernel:
+Após reiniciar no novo kernel (**selecionando a opção `2` — `Start latest MINIX 3` no menu de boot**):
 
 ```sh
 cd /root
@@ -404,7 +404,19 @@ cc test_proc_count.c -o test_proc_count
 ./test_proc_count
 ```
 
-O programa exibirá a quantidade de processos ativos antes do `fork()`, durante a execução do filho e após o término do filho.
+### 10.4. Evidência da Execução do Teste
+
+O teste validou o funcionamento completo da syscall `get_proc_count()`, registrando `42` processos ativos antes do `fork()`, `43` enquanto o processo filho estava em execução (`sleep(2)`) e `42` novamente após o encerramento do filho (`wait(NULL)`):
+
+```text
+# /root/test_proc_count
+=== Teste get_proc_count() ===
+Processos antes: 42
+Processos com filho: 43
+Processos depois: 42
+```
+
+![Execução do teste da syscall get_proc_count()](docs/images/02_teste_get_proc_count.jpg)
 
 ---
 
@@ -446,6 +458,12 @@ Durante a preparação do ambiente e a compilação do MINIX 3, foram encontrada
 
 Com as ferramentas necessárias instaladas, o comando `make build` foi executado novamente e finalizado com sucesso, gerando a evidência de compilação original.
 
+### 11.7. Erro `Function not implemented` (`ENOSYS`) após `make hdboot`
+
+**Problema:** mesmo após compilar `libc`, `pm` e executar `make hdboot` sem erros (confirmando `do_getproccount` na tabela `call_vec` via `nm` e `objdump`), a execução de `/root/test_proc_count` retornava `Erro ao chamar get_proc_count: Function not implemented`.
+
+**Solução:** o `make hdboot` instala a nova imagem em `/boot/minix/3.3.0r1` (`minix_latest`), enquanto o boot automático padrão (opção `1`) continuava carregando o kernel original (`minix_default`). Selecionando a **opção `2` (`Start latest MINIX 3`)** no menu de boot após o `reboot`, o novo Process Manager foi carregado e a syscall funcionou imediatamente (`42 → 43 → 42`).
+
 ---
 
 ## 12. Divisão das Atividades
@@ -484,14 +502,14 @@ Com as ferramentas necessárias instaladas, o comando `make build` foi executado
 | Registro completo da System Call (`callnr.h`, `proto.h`, `table.c`) | Concluída |
 | Integração com a `libc` (`unistd.h`, `get_proc_count.c`, `Makefile.inc`) | Concluída |
 | Desenvolvimento de `test_proc_count.c` | Concluído |
-| Recompilação e inicialização do sistema modificado na VM | Pendente |
-| Teste funcional da System Call e evidência final (`02_teste_get_proc_count.png`) | Pendente |
+| Recompilação e inicialização do sistema modificado na VM | Concluída |
+| Teste funcional da System Call e evidência final (`02_teste_get_proc_count.jpg`) | Concluída |
 
 ---
 
 ## 14. Considerações Finais
 
-O desenvolvimento deste trabalho permitiu estudar na prática a organização do MINIX 3 e compreender como seus componentes interagem na arquitetura microkernel. Todos os arquivos da syscall — tanto no Process Manager (`callnr.h`, `proto.h`, `table.c`, `misc.c`) quanto na `libc` (`unistd.h`, `get_proc_count.c`, `Makefile.inc`) e no programa de teste (`test_proc_count.c`) — já estão integrados no repositório, restando a etapa final de recompilação integrada na VM e captura da evidência de execução do teste.
+O desenvolvimento deste trabalho permitiu estudar na prática a organização do MINIX 3 e compreender como seus componentes interagem na arquitetura microkernel. Todos os arquivos da syscall — no Process Manager (`callnr.h`, `proto.h`, `table.c`, `misc.c`), na `libc` (`unistd.h`, `get_proc_count.c`, `Makefile.inc`) e no programa de teste (`test_proc_count.c`) — foram integrados, recompilados e validados com sucesso na VM, confirmando o incremento e decremento exatos da contagem de processos ativos (`42 → 43 → 42`).
 
 ---
 
